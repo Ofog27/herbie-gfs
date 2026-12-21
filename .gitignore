@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Datos descargados (GRIB/NetCDF) y salidas generadas por cada corrida:
+# son grandes, regenerables con descargar.py + mapas.py/etc, y no deben
+# vivir en el historial de git.
+datos/
+salida/

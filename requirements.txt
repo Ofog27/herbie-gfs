@@ -1,0 +1,11 @@
+# Alternativa a conda (pip). En Mac con chip Apple funciona con Python 3.11+.
+herbie-data>=2026.11
+metpy>=1.7
+cartopy>=0.26
+cfgrib>=0.9.15
+eccodes>=2.51
+xarray
+netCDF4
+pandas
+matplotlib
+scipy

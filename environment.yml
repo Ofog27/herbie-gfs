@@ -1,0 +1,15 @@
+name: herbie-gfs
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - herbie-data
+  - metpy
+  - cartopy
+  - cfgrib
+  - eccodes
+  - xarray
+  - netcdf4
+  - pandas
+  - matplotlib
+  - scipy

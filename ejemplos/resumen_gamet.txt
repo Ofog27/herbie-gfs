@@ -1,0 +1,324 @@
+RESUMEN TIPO GAMET - FIR SCCZ (ayuda al pronosticador, NO es un GAMET)
+GFS corrida 2026-12-21 06:00 UTC | IFS de ifs_2026122100 entre [ ]
+ICE, TURB y MTW son proxies del modelo; umbrales en config.toml [set_fir], calibrar.
+Fenómenos: máximo en la ventana; % = área del sector; se omite si < 2 %.
+
+=== VALIDEZ 210600/211200 UTC (WIND/T con datos 21 09Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 29 KT [IFS 24]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 2 %
+    SIG CLD    techo <1000 FT en 0 %
+    SIGWX      --
+    ICE        MOD FL070/140 (12 %); LGT o más en 48 % del sector
+    TURB       SEV FL230/390 (5 %); MOD FL130/390 (14 %); LGT o más en 80 % del sector
+    MTW        --
+    FZLVL      1100-8200 FT [IFS 4500-8400]
+    MNM QNH    994 HPA [IFS 994]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 19 KT [IFS 18]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 2 %
+    SIG CLD    techo <1000 FT en 1 %
+    SIGWX      --
+    ICE        MOD FL030/090 (7 %); LGT o más en 47 % del sector
+    TURB       SEV FL220/380 (17 %); MOD FL130/380 (26 %); LGT o más en 79 % del sector
+    MTW        --
+    FZLVL      0-5700 FT [IFS 1800-6100]
+    MNM QNH    1002 HPA [IFS 1001]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 21 KT [IFS 22]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 1 %
+    SIG CLD    techo <1000 FT en 1 %
+    SIGWX      SN 6 %
+    ICE        LGT o más en 58 % del sector
+    TURB       SEV FL290/340 (6 %); MOD FL170/380 (11 %); LGT o más en 53 % del sector
+    MTW        --
+    FZLVL      100-2700 FT [IFS 200-2400]
+    MNM QNH    995 HPA [IFS 995]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 070/05 PS10 [--]            | --     [--]                 | 240/20 PS00 [230/20 MS00]   | 230/20 MS05 [230/20 MS05]  
+     5000FT 030/10 PS03 [020/15 PS04]   | 280/00 PS01 [360/00 PS01]   | 240/20 MS08 [240/20 MS07]   | 240/20 MS11 [230/20 MS11]  
+     7000FT 030/15 MS01 [010/20 PS00]   | 300/05 MS03 [280/05 MS03]   | 240/25 MS11 [230/25 MS09]   | 240/20 MS13 [240/20 MS14]  
+    10000FT 030/20 MS06 [010/20 MS05]   | 270/10 MS09 [260/10 MS09]   | 230/25 MS14 [220/25 MS13]   | 230/25 MS18 [230/25 MS18]  
+    12000FT 020/20 MS09 [010/20 MS09]   | 260/15 MS13 [260/15 MS12]   | 220/30 MS18 [220/30 MS17]   | 230/25 MS22 [230/25 MS21]  
+    15000FT 360/15 MS15 [350/20 MS14]   | 260/20 MS18 [250/20 MS18]   | 200/30 MS22 [200/35 MS21]   | 220/30 MS28 [220/30 MS27]  
+
+=== VALIDEZ 211200/211800 UTC (WIND/T con datos 21 15Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 29 KT [IFS 29]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 5 %
+    SIG CLD    techo <1000 FT en 3 %
+    SIGWX      --
+    ICE        MOD FL070/140 (18 %); LGT o más en 55 % del sector
+    TURB       SEV FL230/340 (6 %); MOD FL130/390 (13 %); LGT o más en 62 % del sector
+    MTW        --
+    FZLVL      4000-8100 FT [IFS 4400-8300]
+    MNM QNH    993 HPA [IFS 993]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 19 KT [IFS 21]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 1 %
+    SIG CLD    techo <1000 FT en 1 %
+    SIGWX      --
+    ICE        LGT o más en 19 % del sector
+    TURB       SEV FL230/380 (13 %); MOD FL170/380 (26 %); LGT o más en 71 % del sector
+    MTW        --
+    FZLVL      1600-6200 FT [IFS 1800-7000]
+    MNM QNH    1000 HPA [IFS 998]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 20 KT [IFS 21]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 1 %
+    SIG CLD    techo <1000 FT en 1 %
+    SIGWX      --
+    ICE        LGT o más en 51 % del sector
+    TURB       SEV FL330/380 (2 %); MOD FL170/230 (4 %); MOD FL290/380 (14 %); LGT o más en 40 % del sector
+    MTW        --
+    FZLVL      300-4300 FT [IFS 300-3600]
+    MNM QNH    996 HPA [IFS 996]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 110/05 PS08 [--]            | --     [--]                 | 230/15 PS00 [230/15 MS01]   | 230/20 MS05 [220/20 MS05]  
+     5000FT 020/10 PS02 [020/25 PS04]   | 040/05 PS00 [020/05 PS01]   | 250/20 MS07 [240/15 MS07]   | 220/20 MS10 [220/20 MS10]  
+     7000FT 010/25 MS01 [010/25 PS00]   | 020/10 MS04 [010/05 MS02]   | 230/20 MS09 [220/20 MS08]   | 220/20 MS12 [220/25 MS12]  
+    10000FT 350/30 MS06 [360/20 MS05]   | 360/05 MS08 [360/05 MS08]   | 200/20 MS10 [200/20 MS10]   | 210/25 MS16 [210/30 MS16]  
+    12000FT 350/20 MS10 [010/20 MS09]   | 320/05 MS11 [320/05 MS11]   | 190/25 MS12 [190/25 MS12]   | 210/35 MS19 [200/35 MS19]  
+    15000FT 020/15 MS15 [020/20 MS15]   | 280/05 MS17 [280/10 MS17]   | 190/30 MS18 [190/25 MS18]   | 200/45 MS24 [190/45 MS23]  
+
+=== VALIDEZ 211800/220000 UTC (WIND/T con datos 21 21Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 36 KT [IFS 26]; ≥30 KT en 1 %
+    SFC VIS    <5000 M en 4 %
+    SIG CLD    techo <1000 FT en 2 %
+    SIGWX      --
+    ICE        MOD FL070/140 (16 %); LGT o más en 51 % del sector
+    TURB       SEV FL230/390 (6 %); MOD FL170/390 (13 %); LGT o más en 71 % del sector
+    MTW        --
+    FZLVL      3700-8100 FT [IFS 3700-8400]
+    MNM QNH    989 HPA [IFS 990]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 20 KT [IFS 22]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 1 %
+    SIG CLD    techo <1000 FT en 0 %
+    SIGWX      --
+    ICE        LGT o más en 11 % del sector
+    TURB       SEV FL230/380 (8 %); MOD FL230/380 (14 %); LGT o más en 66 % del sector
+    MTW        --
+    FZLVL      1500-6700 FT [IFS 1600-7600]
+    MNM QNH    998 HPA [IFS 996]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 20 KT [IFS 20]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 0 %
+    SIG CLD    techo <1000 FT en 0 %
+    SIGWX      --
+    ICE        LGT o más en 25 % del sector
+    TURB       MOD FL330/380 (7 %); LGT o más en 26 % del sector
+    MTW        --
+    FZLVL      400-4600 FT [IFS 200-3900]
+    MNM QNH    997 HPA [IFS 997]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 100/05 PS09 [050/10 PS12]   | --     [--]                 | 220/10 PS00 [230/10 PS01]   | 220/20 MS04 [--]           
+     5000FT 050/15 PS03 [040/25 PS05]   | 020/05 PS03 [020/05 PS05]   | 250/15 MS04 [260/10 MS05]   | 220/25 MS09 [220/20 MS10]  
+     7000FT 010/30 MS00 [030/25 PS01]   | 010/10 MS02 [010/10 PS00]   | 240/10 MS05 [240/10 MS06]   | 210/25 MS10 [220/25 MS10]  
+    10000FT 350/35 MS04 [020/35 MS05]   | 340/10 MS07 [360/15 MS06]   | 210/10 MS08 [210/10 MS07]   | 210/35 MS13 [210/35 MS12]  
+    12000FT 350/30 MS08 [020/30 MS08]   | 300/10 MS10 [330/10 MS10]   | 190/15 MS10 [190/10 MS10]   | 200/45 MS15 [210/40 MS14]  
+    15000FT 350/25 MS14 [010/30 MS14]   | 290/15 MS16 [300/10 MS16]   | 180/15 MS15 [180/10 MS16]   | 200/50 MS19 [200/50 MS19]  
+
+=== VALIDEZ 220000/220600 UTC (WIND/T con datos 22 03Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 36 KT [IFS 30]; ≥30 KT en 1 %
+    SFC VIS    <5000 M en 6 %
+    SIG CLD    techo <1000 FT en 3 %
+    SIGWX      --
+    ICE        MOD FL070/140 (14 %); LGT o más en 52 % del sector
+    TURB       SEV FL230/390 (6 %); MOD FL130/390 (13 %); LGT o más en 71 % del sector
+    MTW        --
+    FZLVL      3400-8400 FT [IFS 3500-8400]
+    MNM QNH    988 HPA [IFS 985]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 20 KT [IFS 23]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 0 %
+    SIG CLD    techo <1000 FT en 0 %
+    SIGWX      --
+    ICE        MOD FL070/090 (3 %); LGT o más en 19 % del sector
+    TURB       SEV FL230/340 (3 %); MOD FL230/380 (8 %); LGT o más en 56 % del sector
+    MTW        --
+    FZLVL      1100-7100 FT [IFS 1600-7700]
+    MNM QNH    996 HPA [IFS 993]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 19 KT [IFS 19]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 0 %
+    SIG CLD    techo <1000 FT en 0 %
+    SIGWX      --
+    ICE        LGT o más en 25 % del sector
+    TURB       LGT o más en 29 % del sector
+    MTW        --
+    FZLVL      400-5100 FT [IFS 100-5000]
+    MNM QNH    994 HPA [IFS 994]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 050/10 PS10 [070/20 PS11]   | --     [--]                 | 020/05 PS00 [030/05 PS01]   | 230/20 MS04 [--]           
+     5000FT 020/25 PS04 [020/40 PS05]   | 020/15 PS02 [030/15 PS04]   | 300/10 MS03 [310/15 MS04]   | 220/25 MS06 [230/20 MS10]  
+     7000FT 010/30 MS01 [020/40 PS01]   | 010/15 MS01 [030/15 PS00]   | 290/10 MS04 [310/10 MS04]   | 220/30 MS07 [230/25 MS10]  
+    10000FT 360/35 MS06 [010/40 MS04]   | 010/15 MS06 [020/20 MS05]   | 300/05 MS07 [320/10 MS06]   | 220/35 MS10 [230/30 MS10]  
+    12000FT 360/35 MS10 [010/35 MS08]   | 360/10 MS09 [010/15 MS09]   | 320/10 MS10 [330/10 MS10]   | 220/40 MS12 [220/40 MS12]  
+    15000FT 360/35 MS16 [360/30 MS14]   | 330/10 MS15 [340/10 MS15]   | 350/10 MS16 [340/15 MS16]   | 220/45 MS17 [220/45 MS17]  
+
+=== VALIDEZ 220600/221200 UTC (WIND/T con datos 22 09Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 34 KT [IFS 30]; ≥30 KT en 1 %
+    SFC VIS    <5000 M en 7 %
+    SIG CLD    techo <1000 FT en 4 %
+    SIGWX      --
+    ICE        MOD FL070/140 (14 %); LGT o más en 52 % del sector
+    TURB       SEV FL290/340 (10 %); MOD FL130/390 (20 %); LGT o más en 75 % del sector
+    MTW        MOD 3 %
+    FZLVL      3300-8700 FT [IFS 3400-8400]
+    MNM QNH    987 HPA [IFS 985]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 22 KT [IFS 25]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 2 %
+    SIG CLD    techo <1000 FT en 0 %
+    SIGWX      --
+    ICE        MOD FL070/120 (6 %); LGT o más en 29 % del sector
+    TURB       LGT o más en 28 % del sector
+    MTW        --
+    FZLVL      1100-7000 FT [IFS 1600-7700]
+    MNM QNH    995 HPA [IFS 992]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 21 KT [IFS 20]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 0 %
+    SIG CLD    techo <1000 FT en 0 %
+    SIGWX      --
+    ICE        LGT o más en 33 % del sector
+    TURB       LGT o más en 24 % del sector
+    MTW        --
+    FZLVL      400-5400 FT [IFS 100-5800]
+    MNM QNH    990 HPA [IFS 989]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 070/10 PS08 [020/30 PS09]   | --     [--]                 | 350/15 PS03 [--]            | 240/20 MS03 [--]           
+     5000FT 030/25 PS02 [360/40 PS04]   | 020/05 PS02 [020/10 PS03]   | 290/10 MS01 [310/15 MS01]   | 250/20 MS06 [250/25 MS08]  
+     7000FT 350/35 MS00 [350/40 PS01]   | 350/05 MS02 [360/10 MS00]   | 290/10 MS04 [310/15 MS04]   | 250/25 MS07 [240/20 MS08]  
+    10000FT 330/40 MS05 [350/40 MS05]   | 310/05 MS06 [350/10 MS05]   | 320/15 MS09 [310/20 MS08]   | 240/30 MS09 [230/25 MS09]  
+    12000FT 330/35 MS09 [340/35 MS08]   | 320/10 MS10 [350/10 MS09]   | 320/20 MS11 [320/20 MS11]   | 240/35 MS12 [240/30 MS12]  
+    15000FT 330/35 MS15 [340/30 MS14]   | 320/15 MS16 [340/10 MS15]   | 320/25 MS17 [320/25 MS17]   | 240/35 MS17 [240/35 MS17]  
+
+=== VALIDEZ 221200/221800 UTC (WIND/T con datos 22 15Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 34 KT [IFS 25]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 7 %
+    SIG CLD    techo <1000 FT en 9 %
+    SIGWX      --
+    ICE        MOD FL070/140 (16 %); LGT o más en 53 % del sector
+    TURB       SEV FL290/340 (10 %); MOD FL130/180 (4 %); MOD FL230/380 (19 %); LGT o más en 65 % del sector
+    MTW        MOD 4 %
+    FZLVL      3200-8800 FT [IFS 3400-8800]
+    MNM QNH    989 HPA [IFS 987]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 22 KT [IFS 24]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 2 %
+    SIG CLD    techo <1000 FT en 2 %
+    SIGWX      --
+    ICE        MOD FL050/140 (10 %); LGT o más en 41 % del sector
+    TURB       LGT o más en 26 % del sector
+    MTW        --
+    FZLVL      1700-6800 FT [IFS 1700-7500]
+    MNM QNH    992 HPA [IFS 990]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 26 KT [IFS 22]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 0 %
+    SIG CLD    techo <1000 FT en 5 %
+    SIGWX      --
+    ICE        MOD FL050/100 (8 %); LGT o más en 38 % del sector
+    TURB       LGT o más en 26 % del sector
+    MTW        --
+    FZLVL      800-5900 FT [IFS 700-6100]
+    MNM QNH    985 HPA [IFS 985]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 030/15 PS07 [280/15 PS09]   | 080/00 PS08 [--]            | 340/15 PS06 [--]            | 270/20 MS02 [--]           
+     5000FT 360/30 PS02 [280/25 PS03]   | 350/00 PS02 [010/05 PS04]   | 290/05 MS00 [310/05 MS00]   | 260/20 MS06 [270/15 MS06]  
+     7000FT 340/40 MS01 [270/20 PS00]   | 310/00 MS02 [360/05 MS00]   | 280/20 MS04 [300/15 MS04]   | 270/20 MS06 [270/15 MS07]  
+    10000FT 320/40 MS05 [270/20 MS05]   | 300/05 MS06 [360/05 MS06]   | 290/25 MS09 [290/20 MS09]   | 270/25 MS10 [270/20 MS10]  
+    12000FT 310/35 MS09 [280/20 MS08]   | 320/05 MS10 [360/05 MS09]   | 300/25 MS12 [290/20 MS12]   | 280/30 MS13 [280/25 MS13]  
+    15000FT 310/20 MS14 [290/25 MS14]   | 340/15 MS16 [360/10 MS15]   | 300/20 MS18 [290/25 MS17]   | 280/35 MS19 [290/30 MS19]  
+
+=== VALIDEZ 221800/230000 UTC (WIND/T con datos 22 21Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 31 KT [IFS 25]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 6 %
+    SIG CLD    techo <1000 FT en 9 %
+    SIGWX      --
+    ICE        MOD FL070/140 (16 %); LGT o más en 49 % del sector
+    TURB       SEV FL290/340 (6 %); MOD FL130/180 (4 %); MOD FL230/340 (12 %); LGT o más en 50 % del sector
+    MTW        MOD 3 %
+    FZLVL      4000-9400 FT [IFS 4200-9100]
+    MNM QNH    987 HPA [IFS 986]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 24 KT [IFS 25]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 4 %
+    SIG CLD    techo <1000 FT en 15 %
+    SIGWX      --
+    ICE        MOD FL050/140 (15 %); LGT o más en 48 % del sector
+    TURB       LGT o más en 22 % del sector
+    MTW        --
+    FZLVL      2000-7400 FT [IFS 2000-7800]
+    MNM QNH    991 HPA [IFS 989]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 26 KT [IFS 23]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 0 %
+    SIG CLD    techo <1000 FT en 7 %
+    SIGWX      --
+    ICE        MOD FL050/100 (8 %); LGT o más en 42 % del sector
+    TURB       LGT o más en 26 % del sector
+    MTW        --
+    FZLVL      1300-6400 FT [IFS 1400-6400]
+    MNM QNH    983 HPA [IFS 982]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 350/05 PS08 [--]            | --     [--]                 | 320/15 PS08 [350/20 PS08]   | 290/20 MS01 [300/20 MS01]  
+     5000FT 300/10 PS03 [250/15 PS03]   | 260/05 PS03 [240/10 PS04]   | 320/15 MS00 [330/15 PS00]   | 280/25 MS06 [300/20 MS06]  
+     7000FT 290/15 PS00 [250/15 MS00]   | 270/05 MS01 [250/10 PS00]   | 300/15 MS03 [300/15 MS03]   | 280/25 MS07 [290/25 MS08]  
+    10000FT 290/25 MS05 [260/20 MS06]   | 280/10 MS06 [260/10 MS05]   | 300/25 MS09 [280/20 MS08]   | 280/30 MS11 [280/25 MS11]  
+    12000FT 280/25 MS08 [270/20 MS10]   | 290/15 MS10 [280/10 MS09]   | 300/25 MS12 [290/20 MS11]   | 270/30 MS14 [280/30 MS14]  
+    15000FT 270/20 MS14 [280/20 MS15]   | 290/15 MS16 [290/15 MS15]   | 300/30 MS17 [290/25 MS17]   | 270/35 MS20 [280/35 MS21]  
+
+=== VALIDEZ 230000/230600 UTC (WIND/T con datos 23 03Z) ===
+  SECTOR NORTE (S47W074 N OF S51W072)
+    SFC WSPD   máx 31 KT [IFS 28]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 6 %
+    SIG CLD    techo <1000 FT en 11 %
+    SIGWX      --
+    ICE        MOD FL070/140 (11 %); LGT o más en 53 % del sector
+    TURB       MOD FL130/180 (3 %); MOD FL290/340 (9 %); LGT o más en 42 % del sector
+    MTW        MOD 4 %
+    FZLVL      3100-9400 FT [IFS 3800-9000]
+    MNM QNH    986 HPA [IFS 985]
+  SECTOR CENTRAL (S51W072 N OF S55W068)
+    SFC WSPD   máx 31 KT [IFS 27]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 5 %
+    SIG CLD    techo <1000 FT en 28 %
+    SIGWX      --
+    ICE        MOD FL050/140 (15 %); LGT o más en 56 % del sector
+    TURB       MOD FL290/340 (4 %); LGT o más en 28 % del sector
+    MTW        --
+    FZLVL      2700-8000 FT [IFS 2500-7800]
+    MNM QNH    988 HPA [IFS 986]
+  SECTOR SUR (S55W068 N OF S60W065)
+    SFC WSPD   máx 24 KT [IFS 23]; ≥30 KT en 0 %
+    SFC VIS    <5000 M en 0 %
+    SIG CLD    techo <1000 FT en 7 %
+    SIGWX      --
+    ICE        MOD FL050/120 (11 %); LGT o más en 53 % del sector
+    TURB       LGT o más en 22 % del sector
+    MTW        --
+    FZLVL      1400-6300 FT [IFS 1600-6300]
+    MNM QNH    981 HPA [IFS 980]
+  WIND/T (ddd/ff KT, T °C)  GFS  [IFS]
+            WT47                        | WT51                        | WT55                        | WT60                       
+     2000FT 260/05 PS07 [--]            | --     [--]                 | 320/10 PS06 [340/20 PS06]   | 310/20 PS01 [290/25 PS01]  
+     5000FT 250/10 PS01 [250/15 PS02]   | 270/10 PS01 [260/15 PS01]   | 310/10 MS00 [340/15 PS01]   | 290/25 MS04 [280/25 MS04]  
+     7000FT 250/15 MS02 [250/15 MS02]   | 280/10 MS02 [270/15 MS01]   | 310/10 MS04 [330/20 MS02]   | 290/30 MS06 [280/25 MS06]  
+    10000FT 270/20 MS07 [260/20 MS07]   | 290/20 MS08 [280/15 MS06]   | 320/15 MS08 [330/25 MS08]   | 290/30 MS11 [270/25 MS10]  
+    12000FT 280/20 MS11 [260/20 MS10]   | 300/25 MS11 [290/15 MS10]   | 320/20 MS12 [330/25 MS11]   | 280/30 MS14 [270/30 MS14]  
+    15000FT 310/20 MS17 [280/20 MS16]   | 310/25 MS16 [300/15 MS16]   | 320/30 MS17 [320/30 MS17]   | 280/35 MS20 [270/35 MS20]  

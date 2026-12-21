@@ -1,0 +1,152 @@
+# Configuración del paquete herbie-gfs (FIR SCCZ)
+# Todo lo ajustable está aquí. Los scripts lo leen al partir.
+
+[modelo]
+nombre    = "gfs"           # "gfs" o "ifs" (ECMWF abierto, ver LEEME)
+producto  = "pgrb2.0p25"    # GFS 0.25°. Para IFS usar "oper"
+fuentes   = ["aws", "nomads"]
+corrida   = "ultima"        # "ultima" o fecha UTC tipo "2026-12-21 06:00"
+plazos_h  = { inicio = 0, fin = 72, paso = 3 }
+procesos  = 3               # descargas en paralelo (bajar si el Mac se pone lento)
+
+[dominio]
+# FIR SCCZ aprox. Grados decimales, sur y oeste negativos.
+lat_norte = -40.0
+lat_sur   = -60.0
+lon_oeste = -90.0
+lon_este  = -60.0
+
+[niveles]
+# Niveles de presión que se bajan (hPa). Más niveles = más descarga.
+descarga = [1000, 975, 950, 925, 900, 850, 800, 750, 700, 650, 600, 550, 500, 450, 400, 350, 300, 250, 200]
+# Niveles con mapa de viento/temperatura (hPa). FL aprox. en el título.
+mapas    = [850, 700, 500, 300, 250]
+
+[cizalle]
+altura_llws_ft = 2000       # cizalle de bajo nivel: 10 m vs esta altura AGL
+umbral_llws_kt = 20         # contorno de alerta en el mapa
+
+[engelamiento]
+t_max_c  = 0.0
+t_min_c  = -15.0
+hr_min   = 80.0             # % HR para marcar potencial
+nube_min = 50.0             # % nubosidad del nivel (GFS trae TCDC por nivel)
+
+[salida]
+datos  = "datos"            # carpeta de NetCDF recortados
+mapas  = "salida"           # carpeta de PNG y CSV
+dpi    = 110
+skewt_plazos_h = [0, 12, 24]
+metodo_punto = "linear"     # "linear" o "nearest" para valores en aeródromos
+
+# Aeródromos para meteogramas, cortes tiempo-altura, Skew-T y CSV.
+# Coordenadas: Airfield Directory (OpenAIP).
+[[aerodromos]]
+icao = "SCCI"
+nombre = "Punta Arenas"
+lat = -53.0036
+lon = -70.8536
+elev_ft = 137
+
+[[aerodromos]]
+icao = "SCHR"
+nombre = "Cochrane"
+lat = -47.2435
+lon = -72.5846
+elev_ft = 643
+
+[[aerodromos]]
+icao = "SCNT"
+nombre = "Puerto Natales"
+lat = -51.6716
+lon = -72.5257
+elev_ft = 216
+
+[[aerodromos]]
+icao = "SCFM"
+nombre = "Porvenir"
+lat = -53.2536
+lon = -70.3191
+elev_ft = 104
+
+[[aerodromos]]
+icao = "SCGZ"
+nombre = "Puerto Williams"
+lat = -54.931
+lon = -67.626
+elev_ft = 88
+
+# ---------------------------------------------------------------- set FIR
+# Umbrales del set_fir.py. Los de ICE, TURB y MTW son PROXIES: calibrar.
+[set_fir]
+sfc_wspd_kt   = 30          # GAMET SFC WSPD (viento medio)
+sfc_vis_m     = 5000        # GAMET SFC VIS
+sig_cld_ft    = 1000        # GAMET SIG CLD (techo BKN/OVC)
+vws_kt_1000ft = [5, 7, 10]  # cizalle vertical LGT/MOD/SEV sobre ~FL100 (regla práctica)
+vws_bajo_kt_1000ft = [7, 10, 14]  # idem bajo ~FL100 (capa de fricción: umbral mayor)
+niveles_turb_hpa = [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200]
+ellrod_ti1    = [4, 8, 12]  # Ellrod TI1 x1e-7 s^-2 LGT/MOD/SEV
+ti1_desde_hpa = 600         # Ellrod solo en capas sobre este nivel
+mecanica_kt   = [25, 35]    # viento medio sobre tierra -> turbulencia mecánica LGT/MOD
+mtw_kt        = [30, 50]    # viento perpendicular al relieve en 700 hPa: MOD/SEV
+mtw_terreno_m = 1000        # terreno cercano mínimo para MTW
+mtw_pendiente = 0.005       # pendiente mínima del terreno suavizado (m/m)
+ice_t         = [-15.0, 0.0]
+ice_t_mod     = [-12.0, -2.0]
+ice_hr        = [80.0, 90.0]   # % LGT / MOD
+ice_nube      = [50.0, 80.0]   # % nubosidad del nivel LGT / MOD (solo GFS)
+ice_ascenso_pa_s = -0.2        # omega para MOD (negativo = ascenso)
+sh_mmh        = 0.3         # SH/TCU: precip, CAPE y aire frío en 500 hPa
+sh_cape       = 20
+sh_t500       = -30
+ts_mmh        = 1.0         # TS/CB potencial
+ts_cape       = 250
+area_min_pct  = 2           # no reportar fenómenos con menos área
+hora_dato_offset_h = 3      # ventana 0000/0600 -> datos 03 UTC
+niveles_wt_ft = [2000, 5000, 7000, 10000, 12000, 15000]
+
+# Sectores del GAMET SCCZ (aprox. por bandas de latitud; ajusta a la FIR real)
+[[set_fir.sectores]]
+nombre = "NORTE"
+desc = "S47W074 N OF S51W072"
+lat_norte = -47.0
+lat_sur = -51.0
+lon_oeste = -80.0
+lon_este = -60.0
+
+[[set_fir.sectores]]
+nombre = "CENTRAL"
+desc = "S51W072 N OF S55W068"
+lat_norte = -51.0
+lat_sur = -55.0
+lon_oeste = -80.0
+lon_este = -60.0
+
+[[set_fir.sectores]]
+nombre = "SUR"
+desc = "S55W068 N OF S60W065"
+lat_norte = -55.0
+lat_sur = -60.0
+lon_oeste = -80.0
+lon_este = -60.0
+
+# Puntos de la tabla WIND/TEMP del GAMET SCCZ
+[[set_fir.puntos_wt]]
+nombre = "WT47"
+lat = -47.25
+lon = -74.14
+
+[[set_fir.puntos_wt]]
+nombre = "WT51"
+lat = -50.94
+lon = -72.95
+
+[[set_fir.puntos_wt]]
+nombre = "WT55"
+lat = -55.92
+lon = -67.26
+
+[[set_fir.puntos_wt]]
+nombre = "WT60"
+lat = -59.93
+lon = -60.18
