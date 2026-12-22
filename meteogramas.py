@@ -37,22 +37,39 @@ from comun import FT, KT
 warnings.filterwarnings("ignore")
 
 
-def serie(archivos, cfg, aerodromos):
-    """Devuelve {ICAO: Dataset con dim valid_time} interpolado al aeródromo."""
+def punto_de_ds(ds, cfg, aerodromos):
+    """Interpola el Dataset de un solo plazo a cada aeródromo.
+
+    Devuelve {ICAO: Dataset de 1 punto, dim valid_time}. No toca disco: la
+    usan tanto serie() (modo standalone, leyendo NetCDF) como procesar.py
+    (fusión descarga+mapas, con el Dataset ya en memoria).
+    """
     c = cfg["cizalle"]
     metodo = cfg["salida"].get("metodo_punto", "linear")
+    ws = comun.cizalle_bajo_nivel(ds, c["altura_llws_ft"])
+    if ws is not None:
+        ds = ds.copy()  # copia superficial: no pisa el Dataset del que viene (lo usan mapas/corte_fir)
+        ds["llws"] = ws
+    vt = pd.Timestamp(ds.attrs["valida"].replace(" UTC", ""))
+    out = {}
+    for a in aerodromos:
+        p = comun.interp_punto(ds, a["lat"], a["lon"], metodo)
+        p = p.drop_vars([c for c in ("time", "step", "valid_time", "latitude", "longitude") if c in p.coords])
+        p = p.expand_dims(valid_time=[vt]).assign_coords(plazo=("valid_time", [int(ds.attrs["plazo_h"])]))
+        out[a["icao"]] = p
+    return out
+
+
+def serie(archivos, cfg, aerodromos):
+    """Devuelve {ICAO: Dataset con dim valid_time} interpolado al aeródromo.
+
+    Lee los NetCDF del disco: para uso standalone de este script.
+    """
     puntos = {a["icao"]: [] for a in aerodromos}
     for f in archivos:
         ds = xr.open_dataset(f).load()
-        ws = comun.cizalle_bajo_nivel(ds, c["altura_llws_ft"])
-        if ws is not None:
-            ds["llws"] = ws
-        vt = pd.Timestamp(ds.attrs["valida"].replace(" UTC", ""))
-        for a in aerodromos:
-            p = comun.interp_punto(ds, a["lat"], a["lon"], metodo)
-            p = p.drop_vars([c for c in ("time", "step", "valid_time", "latitude", "longitude") if c in p.coords])
-            p = p.expand_dims(valid_time=[vt]).assign_coords(plazo=("valid_time", [int(ds.attrs["plazo_h"])]))
-            puntos[a["icao"]].append(p)
+        for icao, p in punto_de_ds(ds, cfg, aerodromos).items():
+            puntos[icao].append(p)
     return {k: xr.concat(v, "valid_time") for k, v in puntos.items() if v}
 
 

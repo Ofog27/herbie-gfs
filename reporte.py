@@ -31,6 +31,8 @@ TIPOS_PLAZO = [
     ("precip", "Precipitación / CAPE", ["precip_cape.png"]),
     ("humedad", "Humedad", ["humedad.png"]),
     ("frente", "Paso frontal", ["frente.png"]),
+    ("vort", "Vorticidad 500 hPa", ["vort500hpa.png"]),
+    ("niebla", "Niebla", ["niebla.png"]),
 ]
 
 CSS = """
@@ -53,10 +55,15 @@ section.vista { display: none; }
 section.vista.activa { display: block; }
 h2 { font-size: 16px; color: var(--bar); border-bottom: 2px solid var(--bar); padding-bottom: 6px; }
 h3 { font-size: 13px; color: var(--acento2); margin-top: 22px; }
-.fila-plazos { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 16px; }
+.fila-plazos-nav { margin: 10px 0 16px; }
+.fila-plazos { display: flex; gap: 6px; flex-wrap: wrap; }
 .fila-plazos button { background: #eef4f9; border: 1px solid var(--borde); color: #111;
   padding: 7px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; min-height: 34px; }
 .fila-plazos button.activo { background: var(--acento2); color: #fff; border-color: var(--acento2); font-weight: 700; }
+.fila-flechas { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
+button.flecha { background: var(--bar); color: #fff; border: 1px solid var(--bar); border-radius: 5px;
+  cursor: pointer; font-size: 14px; padding: 8px 18px; min-height: 36px; }
+button.flecha:disabled { background: #eef4f9; color: var(--borde); border-color: var(--borde); cursor: default; }
 .grilla-tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px;
   margin: 8px 0 14px; max-width: 760px; }
 .grilla-tipos button { background: #eef4f9; border: 1px solid var(--borde); color: #111;
@@ -97,6 +104,25 @@ function mostrarPlazo(sec, f) {
   const root = document.getElementById(sec);
   root.querySelectorAll('.panel-plazo').forEach(p => p.classList.toggle('activa2', p.dataset.f === f));
   root.querySelectorAll('.fila-plazos button').forEach(b => b.classList.toggle('activo', b.dataset.f === f));
+  actualizarFlechas(sec);
+}
+function actualizarFlechas(sec) {
+  const root = document.getElementById(sec);
+  const botones = Array.from(root.querySelectorAll('.fila-plazos button'));
+  const i = botones.findIndex(b => b.classList.contains('activo'));
+  const prev = root.querySelector('.flecha-prev');
+  const next = root.querySelector('.flecha-next');
+  if (prev) prev.disabled = i <= 0;
+  if (next) next.disabled = i === -1 || i >= botones.length - 1;
+}
+function moverPlazo(sec, delta) {
+  const root = document.getElementById(sec);
+  const botones = Array.from(root.querySelectorAll('.fila-plazos button'));
+  if (!botones.length) return;
+  let i = botones.findIndex(b => b.classList.contains('activo'));
+  if (i === -1) i = 0;
+  i = Math.min(Math.max(i + delta, 0), botones.length - 1);
+  mostrarPlazo(sec, botones[i].dataset.f);
 }
 function mostrarTipo(sec, f, tipo) {
   const root = document.querySelector(`#${sec} .panel-plazo[data-f="${f}"]`);
@@ -111,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('section.vista').forEach(sec => {
     const primero = sec.querySelector('.panel-plazo');
     if (!primero) return;
-    primero.classList.add('activa2');
+    mostrarPlazo(sec.id, primero.dataset.f);
     const img = primero.querySelector('.img-tipo');
     if (img) mostrarTipo(sec.id, primero.dataset.f, img.dataset.tipo);
   });
@@ -122,6 +148,20 @@ STYLE_PANEL_ACTIVA = """
 .panel-plazo { display: none; }
 .panel-plazo.activa2 { display: block; }
 """
+
+
+def fila_con_flechas(sec: str, botones_html: str) -> str:
+    return (
+        '<div class="fila-plazos-nav">'
+        f'<div class="fila-plazos">{botones_html}</div>'
+        '<div class="fila-flechas">'
+        f'<button class="flecha flecha-prev" onclick="moverPlazo(\'{sec}\',-1)" '
+        'aria-label="Hora anterior">\u25c0 Anterior</button>'
+        f'<button class="flecha flecha-next" onclick="moverPlazo(\'{sec}\',1)" '
+        'aria-label="Hora siguiente">Siguiente \u25b6</button>'
+        "</div>"
+        "</div>"
+    )
 
 
 def plazos_disponibles(raiz: Path) -> list[str]:
@@ -174,7 +214,7 @@ def seccion_plazos(raiz: Path, modelo: str, corrida_txt: str) -> str:
     return (
         '<section id="plazos" class="vista">'
         f"<h2>{modelo.upper()} {corrida_txt} — mapas por plazo</h2>"
-        f'<div class="fila-plazos">{botones_plazo}</div>'
+        f"{fila_con_flechas('plazos', botones_plazo)}"
         f"{''.join(paneles)}"
         "</section>"
     )
@@ -248,11 +288,26 @@ def seccion_set_fir(raiz_fir: Path) -> str:
     return (
         '<section id="setfir" class="vista">'
         "<h2>Set FIR SCCZ</h2>"
-        f'<div class="fila-plazos">{botones}</div>'
+        f"{fila_con_flechas('setfir', botones)}"
         f"{paneles_html}"
         f"{''.join(extra)}"
         "</section>"
     )
+
+
+def actualizar_acceso_directo(destino: Path) -> None:
+    """Symlink en el Escritorio que siempre apunta al último reporte.html generado."""
+    escritorio = Path.home() / "Desktop"
+    if not escritorio.is_dir():
+        return
+    acceso = escritorio / "Reporte FIR SCCZ.html"
+    try:
+        if acceso.is_symlink() or acceso.exists():
+            acceso.unlink()
+        acceso.symlink_to(destino.resolve())
+        print(f"Acceso directo: {acceso}")
+    except OSError as e:
+        print(f"  no se pudo crear el acceso directo en {escritorio}: {e}")
 
 
 def main():
@@ -309,6 +364,7 @@ mostrarVista('setfir');
     destino = raiz / "reporte.html"
     destino.write_text(html_doc, encoding="utf-8")
     print(f"Reporte en {destino}")
+    actualizar_acceso_directo(destino)
 
 
 if __name__ == "__main__":

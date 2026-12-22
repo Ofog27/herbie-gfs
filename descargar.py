@@ -38,61 +38,9 @@ def buscar_corrida(cfg: dict, fxx_max: int) -> pd.Timestamp:
 
 
 def bajar_plazo(cfg: dict, corrida: pd.Timestamp, fxx: int) -> str:
-    from herbie import Herbie
-
-    m = cfg["modelo"]
-    destino = comun.carpeta_corrida(cfg, corrida) / f"f{fxx:03d}.nc"
-    if destino.exists():
-        return f"f{fxx:03d} ya estaba"
-    prioridad = m["fuentes"] if m["nombre"].lower() == "gfs" else ["google", "aws", "ecmwf", "azure"]
-    partes = []
-    for grupo, b in comun.busquedas(cfg).items():
-        H = Herbie(
-            corrida,
-            model=m["nombre"],
-            product=m["producto"],
-            fxx=fxx,
-            priority=prioridad,
-            save_dir=comun.carpeta_corrida(cfg, corrida) / "grib",
-            verbose=False,
-            **b["kwargs"],
-        )
-        if H.grib is None:
-            return f"f{fxx:03d} NO DISPONIBLE ({grupo})"
-        try:
-            ds = H.xarray(b["search"], remove_grib=True)
-        except ValueError as e:  # nada coincide (p. ej. nubes en f000)
-            print(f"  aviso f{fxx:03d} {grupo}: {e}", file=sys.stderr)
-            continue
-        except Exception:
-            # no dejar un GRIB a medias: Herbie lo reusaría en el próximo intento
-            parcial = H.get_localFilePath(b["search"])
-            if parcial.exists():
-                parcial.unlink()
-            raise
-        partes.append(comun.aplanar(ds, cfg["dominio"]))
-    if not partes:
-        return f"f{fxx:03d} SIN DATOS (ninguna búsqueda coincidió)"
-    import xarray as xr
-
-    out = xr.merge(partes, compat="override", join="outer")
-    out.attrs.update(
-        modelo=m["nombre"],
-        corrida=f"{corrida:%Y-%m-%d %H:%M} UTC",
-        plazo_h=fxx,
-        valida=f"{corrida + pd.Timedelta(hours=fxx):%Y-%m-%d %H:%M} UTC",
-    )
-    for v in out.data_vars:  # atributos GRIB no siempre son serializables
-        out[v].attrs = {k: val for k, val in out[v].attrs.items() if isinstance(val, (str, int, float))}
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    try:  # compresión si está netCDF4; si no, NetCDF simple
-        import netCDF4  # noqa: F401
-
-        enc = {v: {"zlib": True, "complevel": 4} for v in out.data_vars}
-    except ImportError:
-        enc = {}
-    out.to_netcdf(destino, encoding=enc)
-    return f"f{fxx:03d} ok ({len(out.data_vars)} variables)"
+    """Descarga el plazo sin cargarlo en memoria (ver comun.descargar_plazo)."""
+    _, msg = comun.descargar_plazo(cfg, corrida, fxx, cargar_existente=False)
+    return msg
 
 
 def main():

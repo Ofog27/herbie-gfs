@@ -33,13 +33,22 @@ conda activate herbie-gfs
 ./correr_todo.sh ifs      # solo ECMWF IFS
 ```
 
-O por partes:
+`correr_todo.sh` usa `procesar.py` para el modelo que genera mapas: por cada
+plazo, descarga, genera sus mapas y su corte FIR y junta el punto de cada
+aeródromo, todo en el mismo proceso y sin pasar por un NetCDF que otro script
+tenga que volver a abrir (el NetCDF igual se guarda, para poder reanudar o
+regenerar algo suelto después). `descargar.py`, `mapas.py`, `meteogramas.py`
+y `corte_fir.py` siguen andando solos, por si querés bajar sin generar nada o
+regenerar un mapa puntual:
 
 ```
-python descargar.py                              # última corrida, plazos de config.toml
-python descargar.py --corrida "2026-12-21 06:00" # una corrida puntual (UTC)
-python descargar.py --plazos 0 24 3              # inicio fin paso
-python mapas.py --plazos 12 24 --tipos sup fl    # solo algunos mapas
+python procesar.py                               # última corrida: descarga+mapas+corte+aeródromos
+python procesar.py --modelo ifs
+python procesar.py --tipos sup fl vort           # solo esos tipos de mapa
+python procesar.py --plazos 0 24 3               # inicio fin paso
+
+python descargar.py --corrida "2026-12-21 06:00" # descarga suelta, una corrida puntual (UTC)
+python mapas.py --plazos 12 24 --tipos sup fl    # regenerar solo algunos mapas de una corrida ya bajada
 python meteogramas.py --icao SCCI SCGZ
 python descargar.py --modelo ifs                 # IFS para comparar
 python set_fir.py                                # set FIR (usa el IFS si está)
@@ -61,12 +70,14 @@ Por plazo, en `salida/<modelo>_<corrida>/fXXX/`:
 |---|---|---|
 | `sup.png` | PNM, viento 10 m, rachas; contorno 30 kt | TAF viento/rachas, GAMET SFC WSPD, PSYS, QNH mínimo |
 | `flXXX_<p>hPa.png` | 850, 700, 500, 300, 250 hPa: isotacas, barbas, T, geopotencial | GAMET vientos/temperaturas en altura, chorro |
-| `nubes_vis.png` | Nubes baja y media, techo (ft) y visibilidad (m) por categorías TAF | TAF techo/vis, GAMET SIG CLD y SFC VIS |
+| `nubes_vis.png` | Nubes baja y media, techo (miles de ft) y visibilidad (m) por categorías TAF | TAF techo/vis, GAMET SIG CLD y SFC VIS |
 | `engelamiento.png` | Nube ≥50 % con T entre 0 y -15 °C y HR ≥80 %; isoterma 0 °C en FL | GAMET ICE y FZLVL |
 | `cizalle_turb.png` | Cizalle 10 m-2000 ft AGL (kt) y Ellrod TI1 300-250 hPa | TAF WS, GAMET TURB, CAT en ruta |
 | `precip_cape.png` | Precipitación (mm/h), nieve, lluvia engelante, CAPE | TAF SHRA/SHSN/TS, GAMET SIGWX |
 | `humedad.png` | HR 850 y 700 hPa con ascenso en 700 hPa | Capas nubosas y precipitación |
 | `frente.png` | Espesor 1000-500 hPa (dam), tipo de precipitación (lluvia/nieve/aguanieve/lluvia engelante), PNM y centros H/L | Paso de banda frontal (proxy sinóptico) |
+| `vort500hpa.png` | Vorticidad relativa 500 hPa (MetPy) y geopotencial (dam); en el HS, ciclónico = negativo | Apoyo sinóptico a vaguada/ciclogénesis, PVA adelante de la vaguada |
+| `niebla.png` | HR 2 m, viento 10 m, razón de mezcla 2 m y potencial de niebla combinado (HR≥95%, viento≤8 kt, mezcla≥1.5 g/kg) | Niebla de radiación/advección (proxy, sin calibrar) |
 
 Por aeródromo (SCCI, SCHR, SCNT, SCFM, SCGZ), en `salida/<modelo>_<corrida>/aerodromos/`:
 
@@ -155,6 +166,7 @@ La ruta de Python depende de tu instalación: confírmala con `conda activate he
 ## Archivos
 
 - `config.toml`: configuración.
-- `comun.py`: recorte, nombres de variables y diagnósticos (cizalle, Ellrod, engelamiento).
+- `comun.py`: descarga, recorte, nombres de variables y diagnósticos (cizalle, Ellrod, vorticidad, engelamiento).
+- `procesar.py`: descarga + mapas + corte FIR + aeródromos fusionados, por plazo (lo usa `correr_todo.sh`).
 - `descargar.py`, `mapas.py`, `meteogramas.py`, `set_fir.py`, `corte_fir.py`, `reporte.py`, `correr_todo.sh`.
 - `environment.yml` (conda) y `requirements.txt` (pip).

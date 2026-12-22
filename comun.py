@@ -55,6 +55,77 @@ def ultima_corrida_local(cfg: dict) -> Path:
     return cands[-1]
 
 
+# ----------------------------------------------------------- descarga
+
+
+def descargar_plazo(cfg: dict, corrida: pd.Timestamp, fxx: int, cargar_existente: bool = True):
+    """Descarga (si falta) el GRIB del plazo fxx, lo recorta y guarda el NetCDF.
+
+    Devuelve (Dataset|None, mensaje). Si el NetCDF ya existe: con
+    cargar_existente=True lo abre y lo devuelve (lo necesita procesar.py para
+    generar mapas sin volver a bajar nada); con False no lo abre, solo avisa
+    que ya estaba (uso de descargar.py, que no necesita el Dataset en memoria).
+    Si no hay dato para ese plazo, devuelve (None, mensaje).
+    """
+    import sys
+
+    from herbie import Herbie
+
+    m = cfg["modelo"]
+    destino = carpeta_corrida(cfg, corrida) / f"f{fxx:03d}.nc"
+    if destino.exists():
+        if cargar_existente:
+            return xr.open_dataset(destino).load(), f"f{fxx:03d} ya estaba"
+        return None, f"f{fxx:03d} ya estaba"
+    prioridad = m["fuentes"] if m["nombre"].lower() == "gfs" else ["google", "aws", "ecmwf", "azure"]
+    partes = []
+    for grupo, b in busquedas(cfg).items():
+        H = Herbie(
+            corrida,
+            model=m["nombre"],
+            product=m["producto"],
+            fxx=fxx,
+            priority=prioridad,
+            save_dir=carpeta_corrida(cfg, corrida) / "grib",
+            verbose=False,
+            **b["kwargs"],
+        )
+        if H.grib is None:
+            return None, f"f{fxx:03d} NO DISPONIBLE ({grupo})"
+        try:
+            ds = H.xarray(b["search"], remove_grib=True)
+        except ValueError as e:  # nada coincide (p. ej. nubes en f000)
+            print(f"  aviso f{fxx:03d} {grupo}: {e}", file=sys.stderr)
+            continue
+        except Exception:
+            # no dejar un GRIB a medias: Herbie lo reusaría en el próximo intento
+            parcial = H.get_localFilePath(b["search"])
+            if parcial.exists():
+                parcial.unlink()
+            raise
+        partes.append(aplanar(ds, cfg["dominio"]))
+    if not partes:
+        return None, f"f{fxx:03d} SIN DATOS (ninguna búsqueda coincidió)"
+    out = xr.merge(partes, compat="override", join="outer")
+    out.attrs.update(
+        modelo=m["nombre"],
+        corrida=f"{corrida:%Y-%m-%d %H:%M} UTC",
+        plazo_h=fxx,
+        valida=f"{corrida + pd.Timedelta(hours=fxx):%Y-%m-%d %H:%M} UTC",
+    )
+    for v in out.data_vars:  # atributos GRIB no siempre son serializables
+        out[v].attrs = {k: val for k, val in out[v].attrs.items() if isinstance(val, (str, int, float))}
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    try:  # compresión si está netCDF4; si no, NetCDF simple
+        import netCDF4  # noqa: F401
+
+        enc = {v: {"zlib": True, "complevel": 4} for v in out.data_vars}
+    except ImportError:
+        enc = {}
+    out.to_netcdf(destino, encoding=enc)
+    return out, f"f{fxx:03d} ok ({len(out.data_vars)} variables)"
+
+
 # ------------------------------------------------------ búsquedas Herbie
 
 
@@ -244,6 +315,50 @@ def ellrod_ti1(ds: xr.Dataset, p_inf: int = 300, p_sup: int = 250):
     vm.attrs["units"] = "m/s"
     defo = mpcalc.total_deformation(um, vm).metpy.dequantify()
     return (vws * defo) * 1e7
+
+
+def vorticidad_rel(ds: xr.Dataset, p: int = 500):
+    """Vorticidad relativa (x1e-5 s⁻¹) en un nivel de presión (MetPy).
+
+    Convención matemática estándar (igual que Ellrod TI1): en el hemisferio
+    sur un ciclón (giro horario) da vorticidad relativa NEGATIVA, al revés
+    que en el HN. Devuelve None si el nivel no está disponible.
+    """
+    import metpy.calc as mpcalc
+
+    if p not in ds["isobaricInhPa"].values:
+        return None
+    d = ds.sel(isobaricInhPa=p)
+    sobra = ["time", "step", "valid_time"]
+    u = d["u"].drop_vars(sobra, errors="ignore").metpy.assign_crs(grid_mapping_name="latitude_longitude")
+    v = d["v"].drop_vars(sobra, errors="ignore").metpy.assign_crs(grid_mapping_name="latitude_longitude")
+    u.attrs["units"] = "m/s"
+    v.attrs["units"] = "m/s"
+    vort = mpcalc.vorticity(u, v).metpy.dequantify()
+    return vort * 1e5
+
+
+def humedad_mezcla_2m(ds: xr.Dataset):
+    """HR (%) y razón de mezcla (g/kg) a 2 m, vía MetPy a partir de T/Td 2 m.
+
+    Usa psfc si está (si no, 1013.25 hPa fijo: error menor a esta altura).
+    Devuelve (hr2m, mezcla2m) o (None, None) si falta t2m/td2m.
+    """
+    import metpy.calc as mpcalc
+    from metpy.units import units
+
+    if "t2m" not in ds or "td2m" not in ds:
+        return None, None
+    t2 = ds["t2m"].values * units.kelvin
+    td2 = ds["td2m"].values * units.kelvin
+    if "psfc" in ds:
+        p = (ds["psfc"].values / 100.0) * units.hPa
+    else:
+        p = np.full_like(ds["t2m"].values, 1013.25) * units.hPa
+    hr = mpcalc.relative_humidity_from_dewpoint(t2, td2).to("dimensionless")
+    w = mpcalc.mixing_ratio_from_relative_humidity(p, t2, hr).to("g/kg")
+    plantilla = ds["t2m"]
+    return plantilla.copy(data=hr.magnitude * 100), plantilla.copy(data=w.magnitude)
 
 
 def potencial_engelamiento(ds: xr.Dataset, t_max=0.0, t_min=-15.0, hr_min=80.0, nube_min=50.0):

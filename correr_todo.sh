@@ -7,19 +7,13 @@ set -e
 cd "$(dirname "$0")"
 MODO="${1:-ambos}"
 if [[ "$MODO" == "ambos" ]]; then
-  python descargar.py --modelo gfs
+  python procesar.py --modelo gfs         # descarga + mapas + corte FIR + aeródromos, por plazo
   python descargar.py --modelo ifs
-  python mapas.py --modelo gfs
-  python meteogramas.py --modelo gfs
   python set_fir.py --modelo gfs          # usa el IFS descargado para comparar
-  python corte_fir.py --modelo gfs
   python reporte.py --modelo gfs
 else
-  python descargar.py --modelo "$MODO"
-  python mapas.py --modelo "$MODO"
-  python meteogramas.py --modelo "$MODO"
+  python procesar.py --modelo "$MODO"
   python set_fir.py --modelo "$MODO" --sin-ifs
-  python corte_fir.py --modelo "$MODO"
   python reporte.py --modelo "$MODO"
 fi
 echo "Listo. Abre salida/<corrida>/reporte.html"

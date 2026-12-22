@@ -9,11 +9,13 @@ Uso:
 Tipos:
     sup      PNM, viento 10 m y rachas (kt). Contorno 30 kt (umbral GAMET SFC WSPD)
     fl       viento (isotacas, barbas), temperatura y geopotencial por nivel (FL aprox.)
-    nubes    nubosidad baja/media, techo y visibilidad (categorías TAF)
+    nubes    nubosidad baja/media, techo (miles de ft) y visibilidad (categorías TAF)
     hielo    potencial de engelamiento (proxy T/HR) e isoterma 0 °C en ft
     cizalle  cizalle de bajo nivel (10 m vs 2000 ft AGL) y turbulencia Ellrod TI1 300-250 hPa
     precip   tasa de precipitación, nieve, lluvia engelante y CAPE
     humedad  HR 850 y 700 hPa con movimiento vertical en 700 hPa
+    vort     vorticidad relativa 500 hPa (MetPy) y geopotencial, apoyo a ciclogénesis/vaguada
+    niebla   HR 2 m, viento 10 m, razón de mezcla 2 m y potencial de niebla combinado (proxy)
 """
 
 from __future__ import annotations
@@ -40,7 +42,7 @@ from comun import FT, KT
 
 warnings.filterwarnings("ignore")
 PC = ccrs.PlateCarree()
-TIPOS = ["sup", "fl", "nubes", "hielo", "cizalle", "precip", "humedad", "frente"]
+TIPOS = ["sup", "fl", "nubes", "hielo", "cizalle", "precip", "humedad", "frente", "vort", "niebla"]
 
 
 # ------------------------------------------------------------- base
@@ -150,18 +152,19 @@ def mapa_nubes(ds, cfg, out):
             fig.colorbar(cf, ax=ax, shrink=0.7, label=txt)
         else:
             ax.set_title(f"{txt}: sin dato en este plazo", fontsize=8)
-    cats_techo = [0, 200, 500, 1000, 1500, 3000, 5000]
+    cats_techo = [0, 0.2, 0.5, 1, 1.5, 3, 5]
     cmap = mcolors.ListedColormap(["#7b0099", "#d7191c", "#fdae61", "#ffff80", "#a6d96a", "#d0f0d0"])
     if "techo" in ds:
-        techo = (ds["techo"] * FT).where(ds["techo"] < 20000)
+        techo_ft = ds["techo"] * FT
+        techo = (techo_ft / 1000).where(techo_ft < 20000)
         cf = axs[2].contourf(lon, lat, techo, levels=cats_techo, cmap=cmap, transform=PC)
-        fig.colorbar(cf, ax=axs[2], shrink=0.7, label="Techo (ft)")
+        fig.colorbar(cf, ax=axs[2], shrink=0.7, label="Techo (miles de ft)")
     cats_vis = [0, 800, 1500, 3000, 5000, 8000]
     cmapv = mcolors.ListedColormap(["#7b0099", "#d7191c", "#fdae61", "#ffff80", "#d0f0d0"])
     if "vis" in ds:
         cf = axs[3].contourf(lon, lat, ds["vis"].where(ds["vis"] < 8000), levels=cats_vis, cmap=cmapv, transform=PC)
         fig.colorbar(cf, ax=axs[3], shrink=0.7, label="Visibilidad (m)")
-    titulo(fig, ds, "Nubosidad baja y media, techo (ft) y visibilidad (m), categorías TAF")
+    titulo(fig, ds, "Nubosidad baja y media, techo (miles de ft) y visibilidad (m), categorías TAF")
     guardar(fig, out / "nubes_vis.png", cfg["salida"]["dpi"])
 
 
@@ -290,10 +293,67 @@ def mapa_frente(ds, cfg, out):
     guardar(fig, out / "frente.png", cfg["salida"]["dpi"])
 
 
+def mapa_vort(ds, cfg, out, p=500):
+    if p not in ds.isobaricInhPa.values:
+        return
+    vort = comun.vorticidad_rel(ds, p)
+    if vort is None:
+        return
+    lon, lat = ds.longitude.values, ds.latitude.values
+    fig, (ax,) = base(cfg)
+    lv = np.arange(-24, 25, 4)
+    cf = ax.contourf(lon, lat, vort, levels=lv, cmap="RdBu_r", extend="both", transform=PC)
+    fig.colorbar(cf, ax=ax, shrink=0.7, label=f"Vorticidad relativa {p} hPa (x1e-5 s⁻¹)")
+    d = ds.sel(isobaricInhPa=p)
+    cz = ax.contour(lon, lat, d.gh / 10, levels=np.arange(0, 1300, 3), colors="k", linewidths=0.8, transform=PC)
+    ax.clabel(cz, fmt="%d", fontsize=6)
+    fl = comun.pres_a_fl(p)
+    titulo(
+        fig, ds,
+        f"Vorticidad relativa {p} hPa (~FL{fl:03d}, x1e-5 s⁻¹; en HS ciclónico = negativo) y geopotencial (dam)",
+    )
+    guardar(fig, out / f"vort{p}hpa.png", cfg["salida"]["dpi"])
+
+
+def mapa_niebla(ds, cfg, out):
+    hr2m, mezcla2m = comun.humedad_mezcla_2m(ds)
+    if hr2m is None:
+        return
+    lon, lat = ds.longitude.values, ds.latitude.values
+    ff10 = comun.viento_kt(ds.u10, ds.v10) if "u10" in ds and "v10" in ds else None
+    fig, axs = base(cfg, n=4, figsize=(15, 9.5))
+    axs = list(axs)
+
+    cf = axs[0].contourf(lon, lat, hr2m, levels=np.arange(50, 101, 5), cmap="GnBu", extend="min", transform=PC)
+    fig.colorbar(cf, ax=axs[0], shrink=0.7, label="HR 2 m (%)")
+    axs[0].contour(lon, lat, hr2m, levels=[95], colors="blue", linewidths=1.2, transform=PC)
+    axs[0].set_title("Humedad relativa 2 m", fontsize=9)
+
+    if ff10 is not None:
+        cf1 = axs[1].contourf(lon, lat, ff10, levels=np.arange(0, 31, 3), cmap="YlGnBu_r", extend="max", transform=PC)
+        fig.colorbar(cf1, ax=axs[1], shrink=0.7, label="Viento 10 m (kt)")
+        axs[1].contour(lon, lat, ff10, levels=[8], colors="red", linewidths=1.2, transform=PC)
+        barbas(axs[1], lon, lat, ds.u10.values, ds.v10.values)
+    axs[1].set_title("Viento 10 m (calmo <8 kt favorece niebla de radiación)", fontsize=8)
+
+    cf2 = axs[2].contourf(lon, lat, mezcla2m, levels=np.arange(0, 12.1, 1), cmap="BuGn", extend="max", transform=PC)
+    fig.colorbar(cf2, ax=axs[2], shrink=0.7, label="Razón de mezcla 2 m (g/kg)")
+    axs[2].set_title("Razón de mezcla 2 m", fontsize=9)
+
+    viento_ok = ff10 <= 8 if ff10 is not None else xr.ones_like(hr2m, dtype=bool)
+    pot = ((hr2m >= 95) & viento_ok & (mezcla2m >= 1.5)).astype(int)
+    cmap_pot = mcolors.ListedColormap(["#ffffff", "#2b6cb0"])
+    axs[3].contourf(lon, lat, pot, levels=[-0.5, 0.5, 1.5], cmap=cmap_pot, transform=PC)
+    axs[3].set_title("Potencial de niebla (HR≥95%, viento≤8kt, mezcla≥1.5 g/kg)", fontsize=8)
+
+    titulo(fig, ds, "Niebla: HR 2 m, viento 10 m, razón de mezcla 2 m y potencial combinado (proxy, sin calibrar)")
+    guardar(fig, out / "niebla.png", cfg["salida"]["dpi"])
+
+
 FUNCS = {
     "sup": mapa_sup, "fl": mapa_fl, "nubes": mapa_nubes, "hielo": mapa_hielo,
     "cizalle": mapa_cizalle, "precip": mapa_precip, "humedad": mapa_humedad,
-    "frente": mapa_frente,
+    "frente": mapa_frente, "vort": mapa_vort, "niebla": mapa_niebla,
 }
 
 
