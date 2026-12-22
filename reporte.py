@@ -33,6 +33,7 @@ TIPOS_PLAZO = [
     ("frente", "Paso frontal", ["frente.png"]),
     ("vort", "Vorticidad 500 hPa", ["vort500hpa.png"]),
     ("niebla", "Niebla", ["niebla.png"]),
+    ("ts", "Potencial TS/CB", ["ts.png"]),
 ]
 
 CSS = """
@@ -55,6 +56,7 @@ section.vista { display: none; }
 section.vista.activa { display: block; }
 h2 { font-size: 16px; color: var(--bar); border-bottom: 2px solid var(--bar); padding-bottom: 6px; }
 h3 { font-size: 13px; color: var(--acento2); margin-top: 22px; }
+h4 { font-size: 12px; color: var(--tenue); margin: 14px 0 6px; }
 .fila-plazos-nav { margin: 10px 0 16px; }
 .fila-plazos { display: flex; gap: 6px; flex-wrap: wrap; }
 .fila-plazos button { background: #eef4f9; border: 1px solid var(--borde); color: #111;
@@ -234,15 +236,24 @@ def seccion_aerodromos(raiz_aero: Path, cfg: dict) -> str:
         meteo = raiz_aero / f"meteograma_{icao}.png"
         corte = raiz_aero / f"corte_{icao}.png"
         skewts = sorted(raiz_aero.glob(f"skewt_{icao}_f*.png"))
+        skewts_bn = sorted(raiz_aero.glob(f"skewt_bn_{icao}_f*.png"))
+        taf = raiz_aero / f"taf_{icao}.txt"
         csv = raiz_aero / f"{icao}.csv"
         partes = [f'<h3>{icao} — {html.escape(a["nombre"])}</h3>']
         if meteo.exists():
             partes.append(f'<img class="mapa" loading="lazy" src="aerodromos/{meteo.name}" alt="meteograma {icao}">')
+        if taf.exists():
+            txt = html.escape(taf.read_text(encoding="utf-8"))
+            partes.append(f'<h4>TAF propuesto (borrador automático, no oficial)</h4><pre class="gamet">{txt}</pre>')
         if corte.exists():
             partes.append(f'<img class="mapa" loading="lazy" src="aerodromos/{corte.name}" alt="corte {icao}">')
         if skewts:
-            partes.append('<div class="skewt-fila">' + "".join(
+            partes.append('<h4>Skew-T</h4><div class="skewt-fila">' + "".join(
                 f'<img loading="lazy" src="aerodromos/{s.name}" alt="{s.name}">' for s in skewts
+            ) + "</div>")
+        if skewts_bn:
+            partes.append('<h4>Bajo nivel (&lt;5000 ft AGL)</h4><div class="skewt-fila">' + "".join(
+                f'<img loading="lazy" src="aerodromos/{s.name}" alt="{s.name}">' for s in skewts_bn
             ) + "</div>")
         if csv.exists():
             partes.append(f'<p><a class="csv" href="aerodromos/{csv.name}">{csv.name}</a></p>')

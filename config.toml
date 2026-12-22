@@ -36,7 +36,7 @@ nube_min = 50.0             # % nubosidad del nivel (GFS trae TCDC por nivel)
 datos  = "datos"            # carpeta de NetCDF recortados
 mapas  = "salida"           # carpeta de PNG y CSV
 dpi    = 110
-skewt_plazos_h = [0, 12, 24]
+skewt_plazos_h = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72]
 metodo_punto = "linear"     # "linear" o "nearest" para valores en aeródromos
 
 # Aeródromos para meteogramas, cortes tiempo-altura, Skew-T y CSV.

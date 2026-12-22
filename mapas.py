@@ -16,6 +16,7 @@ Tipos:
     humedad  HR 850 y 700 hPa con movimiento vertical en 700 hPa
     vort     vorticidad relativa 500 hPa (MetPy) y geopotencial, apoyo a ciclogénesis/vaguada
     niebla   HR 2 m, viento 10 m, razón de mezcla 2 m y potencial de niebla combinado (proxy)
+    ts       potencial de TS/CB (CAPE + tasa de precipitación, mismo criterio que set_fir.py) y SH/TCU
 """
 
 from __future__ import annotations
@@ -39,10 +40,11 @@ from scipy import ndimage
 
 import comun
 from comun import FT, KT
+from set_fir import precip_flags
 
 warnings.filterwarnings("ignore")
 PC = ccrs.PlateCarree()
-TIPOS = ["sup", "fl", "nubes", "hielo", "cizalle", "precip", "humedad", "frente", "vort", "niebla"]
+TIPOS = ["sup", "fl", "nubes", "hielo", "cizalle", "precip", "humedad", "frente", "vort", "niebla", "ts"]
 
 
 # ------------------------------------------------------------- base
@@ -315,6 +317,30 @@ def mapa_vort(ds, cfg, out, p=500):
     guardar(fig, out / f"vort{p}hpa.png", cfg["salida"]["dpi"])
 
 
+def mapa_ts(ds, cfg, out):
+    c = cfg["set_fir"]
+    lon, lat = ds.longitude.values, ds.latitude.values
+    _nieve, _fz, sh, ts = precip_flags(ds, c)
+    fig, (ax,) = base(cfg)
+    if "cape" in ds:
+        cf = ax.contourf(lon, lat, ds["cape"], levels=[0, 100, 250, 500, 1000, 2000, 4000],
+                          cmap="YlOrRd", extend="max", transform=PC)
+        fig.colorbar(cf, ax=ax, shrink=0.7, label="CAPE (J/kg)")
+    if ts.any():
+        ax.contourf(lon, lat, ts.astype(float), levels=[0.5, 1.5], colors=["#7b0099"], alpha=0.75, transform=PC)
+    if (sh & ~ts).any():
+        ax.contourf(lon, lat, (sh & ~ts).astype(float), levels=[0.5, 1.5], colors=["#2ca02c"], alpha=0.55, transform=PC)
+    if "prate" in ds:
+        mmh = ds["prate"] * 3600
+        ax.contour(lon, lat, mmh, levels=[c["ts_mmh"]], colors="k", linewidths=0.7, linestyles="--", transform=PC)
+    titulo(
+        fig, ds,
+        f"Potencial de TS/CB (morado: CAPE≥{c['ts_cape']} J/kg y precip≥{c['ts_mmh']} mm/h) y SH/TCU (verde); "
+        "línea negra = umbral de precipitación; proxy, sin calibrar",
+    )
+    guardar(fig, out / "ts.png", cfg["salida"]["dpi"])
+
+
 def mapa_niebla(ds, cfg, out):
     hr2m, mezcla2m = comun.humedad_mezcla_2m(ds)
     if hr2m is None:
@@ -353,7 +379,7 @@ def mapa_niebla(ds, cfg, out):
 FUNCS = {
     "sup": mapa_sup, "fl": mapa_fl, "nubes": mapa_nubes, "hielo": mapa_hielo,
     "cizalle": mapa_cizalle, "precip": mapa_precip, "humedad": mapa_humedad,
-    "frente": mapa_frente, "vort": mapa_vort, "niebla": mapa_niebla,
+    "frente": mapa_frente, "vort": mapa_vort, "niebla": mapa_niebla, "ts": mapa_ts,
 }
 
 

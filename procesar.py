@@ -136,6 +136,16 @@ def main():
                 meteogramas.skewt(s, x, attrs_corrida, out_aero, h)
             except Exception as e:
                 print(f"  {icao} skewt f{h:03d}: ERROR {e}")
+            try:
+                meteogramas.skewt_bajo_nivel(s, x, attrs_corrida, out_aero, h)
+            except Exception as e:
+                print(f"  {icao} skewt_bn f{h:03d}: ERROR {e}")
+        try:
+            (out_aero / f"taf_{icao}.txt").write_text(
+                meteogramas.taf_propuesto(s, x, cfg, attrs_corrida), encoding="utf-8"
+            )
+        except Exception as e:
+            print(f"  {icao} taf: ERROR {e}")
         meteogramas.csv(s, x, out_aero)
         print(f"{icao}: listo")
 

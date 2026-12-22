@@ -78,17 +78,22 @@ Por plazo, en `salida/<modelo>_<corrida>/fXXX/`:
 | `frente.png` | Espesor 1000-500 hPa (dam), tipo de precipitación (lluvia/nieve/aguanieve/lluvia engelante), PNM y centros H/L | Paso de banda frontal (proxy sinóptico) |
 | `vort500hpa.png` | Vorticidad relativa 500 hPa (MetPy) y geopotencial (dam); en el HS, ciclónico = negativo | Apoyo sinóptico a vaguada/ciclogénesis, PVA adelante de la vaguada |
 | `niebla.png` | HR 2 m, viento 10 m, razón de mezcla 2 m y potencial de niebla combinado (HR≥95%, viento≤8 kt, mezcla≥1.5 g/kg) | Niebla de radiación/advección (proxy, sin calibrar) |
+| `ts.png` | Potencial de TS/CB (CAPE≥`ts_cape` y precip≥`ts_mmh`, igual criterio que `set_fir.py`) y SH/TCU | Dónde podría haber tormenta/chubascos, proxy sin calibrar |
 
 Por aeródromo (SCCI, SCHR, SCNT, SCFM, SCGZ), en `salida/<modelo>_<corrida>/aerodromos/`:
 
 | Archivo | Contenido |
 |---|---|
 | `meteograma_<ICAO>.png` | Viento y racha, T/Td, isoterma 0 °C, nubes y techo, vis y precipitación, PNM y cizalle |
+| `taf_<ICAO>.txt` | Borrador de TAF simplificado (grupo inicial + FM en cada cambio significativo), NO oficial |
 | `corte_<ICAO>.png` | Tiempo-altura (estilo WINGRIDDS/BUFKIT): HR, nube ≥50 %, isotermas (0 y -15 °C marcadas) y viento por FL |
-| `skewt_<ICAO>_fXXX.png` | Sondeo del modelo en los plazos de `skewt_plazos_h` |
+| `skewt_<ICAO>_fXXX.png` | Sondeo del modelo en los plazos de `skewt_plazos_h` (cada 6 h, 0-72 h) |
+| `skewt_bn_<ICAO>_fXXX.png` | Mismo sondeo recortado a <5000 ft AGL: capa límite, inversiones y niebla |
 | `<ICAO>.csv` | Serie por plazo: viento, racha, T, Td, PNM, nubes, techo, vis, precipitación, iso 0, cizalle y viento/T en 850/700/500 |
 
 Elegí este set porque cubre los ítems del TAF (viento, vis, tiempo, nubes, WS) y del GAMET (SFC WSPD, SFC VIS, SIG CLD, ICE, TURB, FZLVL, PSYS, vientos/temperaturas por nivel). El corte tiempo-altura y el Skew-T son lo que más se usaba de WINGRIDDS.
+
+**TAF propuesto:** es un borrador automático y simplificado, no un TAF oficial. Usa los mismos umbrales de `config.toml [set_fir]` (viento, vis, techo, SH/TS por CAPE+precipitación) y solo emite grupos iniciales y `FM`: no distingue `BECMG`/`TEMPO`/`PROB`, porque esa distinción depende del juicio del pronosticador y un modelo determinista no la puede dar solo. Validez de 24 h, igual que los TAF reales de la FIR SCCZ. Revisar siempre contra METAR/observación antes de usarlo.
 
 Ejemplos reales de GFS 06Z del 21-12-2026 en `ejemplos/`.
 

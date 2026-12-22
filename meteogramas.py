@@ -9,6 +9,8 @@ Salida en salida/<corrida>/aerodromos/:
     meteograma_<ICAO>.png   viento/racha, T/Td, iso 0 °C, nubes, techo, vis, precip, PNM, cizalle
     corte_<ICAO>.png        tiempo-altura: HR, nubosidad, isotermas y viento (tipo WINGRIDDS/BUFKIT)
     skewt_<ICAO>_fXXX.png   sondeo del modelo en los plazos de config (skewt_plazos_h)
+    skewt_bn_<ICAO>_fXXX.png  mismo sondeo recortado a <5000 ft AGL (capa límite, niebla/inversión)
+    taf_<ICAO>.txt          borrador de TAF simplificado (NO oficial, ver taf_propuesto())
     <ICAO>.csv              serie por plazo, lista para tu flujo de borradores TAF
 """
 
@@ -231,6 +233,185 @@ def skewt(s, a, attrs, out, plazo):
     plt.close(fig)
 
 
+def skewt_bajo_nivel(s, a, attrs, out, plazo, techo_ft=5000.0):
+    """Skew-T de bajo nivel (<techo_ft AGL): mismo sondeo, recortado y con ejes
+    ampliados para ver mejor la capa límite (inversiones, saturación, niebla).
+    """
+    sel = s.where(s.plazo == plazo, drop=True)
+    if sel.sizes.get("valid_time", 0) == 0:
+        return
+    d = sel.isel(valid_time=0)
+    elev_m = a["elev_ft"] / FT
+    agl_m = d.gh.values - elev_m
+    sobre = (agl_m >= -10) & (agl_m <= techo_ft / FT)
+    if sobre.sum() < 2:
+        return
+    orden = np.argsort(-d.isobaricInhPa.values[sobre])
+    p = d.isobaricInhPa.values[sobre][orden] * units.hPa
+    T = (d.t.values[sobre][orden] * units.K).to("degC")
+    Td = mpcalc.dewpoint_from_relative_humidity(T, d.r.values[sobre][orden] * units.percent)
+    u = d.u.values[sobre][orden] * KT * units.knot
+    v = d.v.values[sobre][orden] * KT * units.knot
+    fig = plt.figure(figsize=(5.5, 4.6))
+    sk = SkewT(fig, rotation=20)
+    sk.plot(p, T, "r", lw=2.2, marker="o", ms=4)
+    sk.plot(p, Td, "g", lw=2.2, marker="o", ms=4)
+    sk.plot_barbs(p, u, v, flip_barb=True)
+    sk.plot_dry_adiabats(alpha=0.25)
+    sk.plot_moist_adiabats(alpha=0.25)
+    sk.ax.axvline(0, color="c", ls="--", lw=1)
+    lcl_p, lcl_t = mpcalc.lcl(p[0], T[0], Td[0])
+    sk.plot(lcl_p, lcl_t, "ko", ms=6)
+    sk.ax.set_ylim(float(p[0].m) + 5, float(p[-1].m) - 5)
+    tmin = float(min(T.m.min(), Td.m.min())) - 2
+    tmax = float(T.m.max()) + 4
+    sk.ax.set_xlim(tmin, tmax)
+    sk.ax.set_xlabel("°C")
+    sk.ax.set_ylabel("hPa")
+    inversion = bool(len(T.m) > 1 and T.m[1] > T.m[0] + 0.5)
+    vt = pd.Timestamp(d.valid_time.values)
+    sk.ax.set_title(
+        f"{a['icao']} {a['nombre']} | bajo nivel (<{techo_ft:.0f} ft AGL) | {attrs['modelo'].upper()} "
+        f"{attrs['corrida']} H+{plazo:02d}\nVálido {vt:%d/%m %HZ}. LCL {lcl_p.m:.0f} hPa."
+        + (" Inversión en superficie." if inversion else ""),
+        fontsize=8.5, loc="left",
+    )
+    fig.savefig(out / f"skewt_bn_{a['icao']}_f{plazo:03d}.png", dpi=110)
+    plt.close(fig)
+
+
+# -------------------------------------------------------- TAF propuesto
+
+
+def _categoria_vis(v):
+    for limite in (800, 1500, 3000, 5000, 8000):
+        if v < limite:
+            return limite
+    return 9999
+
+
+def _categoria_techo(ft):
+    if ft is None or not np.isfinite(ft):
+        return None
+    for limite in (200, 500, 1000, 1500, 3000, 5000):
+        if ft < limite:
+            return limite
+    return None
+
+
+def _cobertura(pct):
+    if pct is None:
+        return "FEW"
+    if pct >= 85:
+        return "OVC"
+    if pct >= 50:
+        return "BKN"
+    if pct >= 25:
+        return "SCT"
+    return "FEW"
+
+
+def _wx(precip_mmh, nieve, fz, ts, sh):
+    if fz and precip_mmh >= 0.05:
+        return "FZRA"
+    if ts:
+        return "TSRA"
+    if nieve and precip_mmh >= 0.1:
+        return "SN" if precip_mmh >= 1.0 else "-SN"
+    if sh:
+        return "SHRA"
+    if precip_mmh >= 0.1:
+        return "RA" if precip_mmh >= 1.0 else "-RA"
+    return ""
+
+
+def _fila_taf(d, c):
+    ff_raw = float(comun.viento_kt(d.u10, d.v10))
+    dir_raw = float(comun.direccion(d.u10, d.v10))
+    racha_raw = float(d.racha * KT) if "racha" in d else None
+    ff = int(round(ff_raw / 5.0) * 5)
+    dir_ = int(round(dir_raw / 10.0) * 10) % 360 or 360
+    racha = int(round(racha_raw / 5.0) * 5) if (racha_raw is not None and racha_raw - ff_raw >= 10) else None
+    vis_raw = float(d.vis) if "vis" in d else 9999.0
+    nube_baja = float(d.nube_baja) if "nube_baja" in d else None
+    nube_media = float(d.nube_media) if "nube_media" in d else None
+    nubes = [x for x in (nube_baja, nube_media) if x is not None]
+    techo_raw = float(d.techo) if "techo" in d else np.nan
+    techo_ft = techo_raw * FT if techo_raw < 20000 else np.nan
+    precip = float(d.prate * 3600) if "prate" in d else 0.0
+    nieve = bool(d.csnow > 0.5) if "csnow" in d else False
+    fz = bool(d.cfrzr > 0.5) if "cfrzr" in d else False
+    cape = float(d.cape) if "cape" in d else 0.0
+    t500 = float(d.sel(isobaricInhPa=500).t) - 273.15 if 500 in d.isobaricInhPa.values else 99.0
+    ts = (precip >= c["ts_mmh"]) and (cape >= c["ts_cape"])
+    sh = (precip >= c["sh_mmh"]) and (cape >= c["sh_cape"]) and (t500 <= c["sh_t500"])
+    return {
+        "dir": dir_,
+        "ff": ff,
+        "racha": racha,
+        "vis": _categoria_vis(vis_raw),
+        "cobertura": _cobertura(max(nubes) if nubes else None),
+        "techo": _categoria_techo(techo_ft),
+        "wx": _wx(precip, nieve, fz, ts, sh),
+        "ts": ts,
+    }
+
+
+def _igual(a, b):
+    return all(a[k] == b[k] for k in ("dir", "ff", "racha", "vis", "cobertura", "techo", "wx"))
+
+
+def _grupo_txt(f):
+    dir_txt = f"{f['dir']:03d}" if f["ff"] >= 3 else "VRB"
+    viento = f"{dir_txt}{f['ff']:02d}" + (f"G{f['racha']:02d}" if f["racha"] else "") + "KT"
+    vis = f"{f['vis']:04d}" if f["vis"] < 9999 else "9999"
+    if f["techo"] is not None:
+        nube = f"{f['cobertura']}{int(round(f['techo'] / 100)):03d}"
+    elif f["cobertura"] in ("SCT", "BKN", "OVC"):
+        nube = f"{f['cobertura']}040"  # altura no resuelta por el modelo, nominal
+    else:
+        nube = "NSC"
+    partes = [viento, vis]
+    if f["wx"]:
+        partes.append(f["wx"])
+    partes.append(nube)
+    return " ".join(partes)
+
+
+def taf_propuesto(s, a, cfg, attrs, horas_max=24):
+    """Borrador de TAF simplificado a partir de la serie del modelo en el punto (NO oficial).
+
+    Grupo inicial + FM en cada cambio significativo de viento, visibilidad, techo/
+    nubosidad baja-media o tiempo significativo (mismos criterios de set_fir.py:
+    SH/TS por CAPE+tasa de precipitación). No distingue BECMG/TEMPO/PROB: esas son
+    decisiones del pronosticador que un modelo determinista no puede dar solo.
+    Validez 24 h (igual que los TAF reales de la FIR SCCZ).
+    """
+    c = cfg["set_fir"]
+    sel = s.where(s.plazo <= horas_max, drop=True)
+    n = sel.sizes.get("valid_time", 0)
+    if n == 0:
+        return "Sin datos suficientes para un TAF propuesto."
+    filas = [(pd.Timestamp(sel.valid_time.values[i]), _fila_taf(sel.isel(valid_time=i), c)) for i in range(n)]
+    corr = pd.Timestamp(attrs["corrida"].replace(" UTC", ""))
+    fin_validez = filas[-1][0] + pd.Timedelta(hours=3)
+    L = [
+        f"TAF {a['icao']} {corr:%d%H%M}Z  {filas[0][0]:%d%H}00/{fin_validez:%d%H}00  "
+        "(PROPUESTO, borrador automático, NO oficial)",
+        f"  {_grupo_txt(filas[0][1])}",
+    ]
+    actual = filas[0][1]
+    for t, f in filas[1:]:
+        if not _igual(f, actual):
+            L.append(f"  FM{t:%d%H%M}  {_grupo_txt(f)}")
+            actual = f
+    horas_ts = [f"{t:%d%HZ}" for t, f in filas if f["ts"]]
+    if horas_ts:
+        L.append(f"  Riesgo de TS/CB (proxy CAPE+precip) cerca de: {', '.join(horas_ts)}")
+    L.append("  Criterios: igual que set_fir.py (config.toml [set_fir]); sin calibrar con METAR/obs.")
+    return "\n".join(L)
+
+
 def csv(s, a, out):
     df = pd.DataFrame(index=pd.DatetimeIndex(s.valid_time.values, name="valida_utc"))
     df["plazo_h"] = s.plazo.values
@@ -295,6 +476,14 @@ def main():
                 skewt(s, x, attrs, out, h)
             except Exception as e:
                 print(f"  {x['icao']} skewt f{h:03d}: ERROR {e}")
+            try:
+                skewt_bajo_nivel(s, x, attrs, out, h)
+            except Exception as e:
+                print(f"  {x['icao']} skewt_bn f{h:03d}: ERROR {e}")
+        try:
+            (out / f"taf_{x['icao']}.txt").write_text(taf_propuesto(s, x, cfg, attrs), encoding="utf-8")
+        except Exception as e:
+            print(f"  {x['icao']} taf: ERROR {e}")
         csv(s, x, out)
         print(f"{x['icao']}: listo")
     print(f"Salida en {out}")
