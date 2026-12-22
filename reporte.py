@@ -34,51 +34,61 @@ TIPOS_PLAZO = [
 ]
 
 CSS = """
-:root {
-  --bg: #0f1419; --panel: #161c24; --panel2: #1d2530; --borde: #2a3340;
-  --texto: #e6e9ef; --tenue: #93a1b3; --acento: #4fb6e8; --acento2: #f2a93b;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--texto);
-  font: 14px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
-header { padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--borde);
+:root { color-scheme: light; --bar: #0b3d5c; --acento2: #c0620a; --borde: #ccd6e0; --tenue: #5a6b7a; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: #111;
+  font: 15px/1.45 Arial, Helvetica, sans-serif; }
+header { background: var(--bar); color: #fff; padding: 12px 18px;
+  display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center;
   position: sticky; top: 0; z-index: 10; }
-header h1 { margin: 0; font-size: 17px; }
-header p { margin: 2px 0 0; color: var(--tenue); font-size: 12px; }
-nav { display: flex; gap: 4px; padding: 8px 16px; background: var(--panel);
-  border-bottom: 1px solid var(--borde); flex-wrap: wrap; position: sticky; top: 56px; z-index: 9; }
-nav button { background: transparent; border: 1px solid var(--borde); color: var(--tenue);
-  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
-nav button.activo { background: var(--acento); color: #04202c; border-color: var(--acento); font-weight: 600; }
-main { padding: 16px 20px 60px; max-width: 1400px; margin: 0 auto; }
+header h1 { margin: 0 12px 0 0; font-size: 19px; }
+header p { margin: 0; color: #cfe3ef; font-size: 12px; flex-basis: 100%; }
+nav { display: flex; gap: 4px; padding: 8px 18px 0; background: #eef4f9;
+  border-bottom: 1px solid var(--borde); flex-wrap: wrap; position: sticky; top: 64px; z-index: 9; }
+nav button { background: transparent; border: 1px solid var(--borde); border-bottom: 0; color: var(--tenue);
+  padding: 8px 14px; border-radius: 6px 6px 0 0; cursor: pointer; font: 14px Arial; min-height: 36px; }
+nav button.activo { background: var(--bar); color: #fff; border-color: var(--bar); font-weight: 700; }
+main { padding: 16px 18px 60px; max-width: 1400px; margin: 0 auto; }
 section.vista { display: none; }
 section.vista.activa { display: block; }
-h2 { font-size: 15px; color: var(--acento); border-bottom: 1px solid var(--borde); padding-bottom: 6px; }
+h2 { font-size: 16px; color: var(--bar); border-bottom: 2px solid var(--bar); padding-bottom: 6px; }
 h3 { font-size: 13px; color: var(--acento2); margin-top: 22px; }
 .fila-plazos { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 16px; }
-.fila-plazos button { background: var(--panel2); border: 1px solid var(--borde); color: var(--texto);
-  padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; }
-.fila-plazos button.activo { background: var(--acento2); color: #2b1b00; border-color: var(--acento2); }
+.fila-plazos button { background: #eef4f9; border: 1px solid var(--borde); color: #111;
+  padding: 7px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; min-height: 34px; }
+.fila-plazos button.activo { background: var(--acento2); color: #fff; border-color: var(--acento2); font-weight: 700; }
 .grilla-tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px;
   margin: 8px 0 14px; max-width: 760px; }
-.grilla-tipos button { background: var(--panel2); border: 1px solid var(--borde); color: var(--texto);
+.grilla-tipos button { background: #eef4f9; border: 1px solid var(--borde); color: #111;
   padding: 6px 4px; border-radius: 5px; cursor: pointer; font-size: 11.5px; }
-.grilla-tipos button.activo { background: var(--acento); color: #04202c; border-color: var(--acento); }
+.grilla-tipos button.activo { background: var(--bar); color: #fff; border-color: var(--bar); font-weight: 700; }
 img.mapa { max-width: 100%; border: 1px solid var(--borde); border-radius: 6px; background: #fff; display: block; }
-.tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 14px; margin-bottom: 18px; }
+.tarjeta { background: #f7f9fb; border: 1px solid var(--borde); border-radius: 8px; padding: 14px; margin-bottom: 18px; }
 .aero-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
-.aero-tabs button { background: var(--panel2); border: 1px solid var(--borde); color: var(--texto);
-  padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; }
-.aero-tabs button.activo { background: var(--acento); color: #04202c; border-color: var(--acento); }
+.aero-tabs button { background: #eef4f9; border: 1px solid var(--borde); color: #111;
+  padding: 7px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; min-height: 34px; }
+.aero-tabs button.activo { background: var(--bar); color: #fff; border-color: var(--bar); font-weight: 700; }
 .skewt-fila { display: flex; gap: 10px; flex-wrap: wrap; }
 .skewt-fila img { max-width: 360px; }
-a.csv { color: var(--acento); font-size: 12px; }
-pre.gamet { background: #0b0f14; border: 1px solid var(--borde); border-radius: 6px; padding: 12px;
-  overflow-x: auto; font-size: 12px; line-height: 1.35; white-space: pre; }
+a.csv { color: var(--bar); font-size: 12px; }
+pre.gamet { background: #f7f9fb; border: 1px solid var(--borde); border-radius: 6px; padding: 12px;
+  overflow-x: auto; font-size: 12px; line-height: 1.35; white-space: pre; color: #111; }
 .aviso { color: var(--tenue); font-size: 12px; }
+#estado { padding: 8px 18px; font-size: 13px; background: #eef4f9; border-bottom: 1px solid var(--borde); }
+button.imprimir { background: #fff; color: var(--bar); font: 14px Arial; font-weight: 700;
+  padding: 7px 14px; border-radius: 6px; border: 1px solid #9bb; cursor: pointer; min-height: 36px; }
+@media print {
+  header .noprint, nav, #estado, button { display: none; }
+  body { background: #fff; }
+  main { padding: 0; max-width: none; }
+  section.vista { display: block !important; }
+  img.mapa { max-width: 100%; page-break-inside: avoid; }
+  @page { size: landscape; margin: 8mm; }
+}
 """
 
 JS = """
+function imprimir() { window.print(); }
 function mostrarVista(id) {
   document.querySelectorAll('section.vista').forEach(s => s.classList.toggle('activa', s.id === id));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('activo', b.dataset.vista === id));
@@ -276,6 +286,7 @@ def main():
 <body>
 <header>
   <h1>FIR SCCZ — {modelo.upper()} corrida {corrida_txt}</h1>
+  <button class="imprimir noprint" onclick="imprimir()">Imprimir / PDF</button>
   <p>Reporte generado a partir de los mapas, meteogramas y set FIR ya calculados. No es un producto oficial.</p>
 </header>
 <nav>
@@ -283,6 +294,7 @@ def main():
   <button data-vista="plazos" onclick="mostrarVista('plazos')">Mapas por plazo</button>
   <button data-vista="aerodromos" onclick="mostrarVista('aerodromos')">Aeródromos</button>
 </nav>
+<div id="estado">Borrador automático (proxy sin calibrar con PIREP/SIGMET): revísalo antes de usarlo operativamente.</div>
 <main>
 {seccion_set_fir(raiz / "set_fir")}
 {seccion_plazos(raiz, modelo, corrida_txt)}

@@ -46,6 +46,9 @@ python set_fir.py                                # set FIR (usa el IFS si está)
 python reporte.py                                # junta todo en salida/<corrida>/reporte.html
 ```
 
+El `reporte.html` sigue el mismo estilo que los otros productos (barra azul, Arial,
+fondo claro) e incluye botón "Imprimir / PDF".
+
 Si un plazo falla, vuelve a correr `descargar.py`: solo baja lo que falta.
 
 Tiempos en la prueba: descarga GFS 0-48 h en 3 min 21 s (70 MB de NetCDF), IFS 0-48 h en 4 min 30 s, mapas en 2 min (56 MB de PNG), meteogramas en 15 s y set FIR en 37 s. Borra carpetas viejas de `datos/` y `salida/` cuando quieras.
